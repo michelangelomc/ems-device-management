@@ -6,7 +6,7 @@ import io.hypersistence.tsid.TSID;
 
 import java.util.UUID;
 
-public class IdGenerator {
+public  class IdGenerator {
     private static final TimeBasedEpochRandomGenerator uuidGenerator =
             Generators.timeBasedEpochRandomGenerator();
 
@@ -20,8 +20,7 @@ public class IdGenerator {
         return uuidGenerator.generate();
     }
 
-
     public static TSID generateTSID() {
-        return tsIdFac;
+        return TSID.Factory.builder().build().generate();
     }
 }
