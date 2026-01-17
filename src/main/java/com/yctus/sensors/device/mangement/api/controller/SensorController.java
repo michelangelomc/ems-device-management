@@ -7,8 +7,12 @@ import com.yctus.sensors.device.mangement.domain.model.Sensor;
 import com.yctus.sensors.device.mangement.domain.model.SensorId;
 import com.yctus.sensors.device.mangement.domain.repository.SensorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("api/sensors")
@@ -16,6 +20,20 @@ import org.springframework.web.bind.annotation.*;
 public class SensorController {
 
     private final SensorRepository sensorRepository;
+
+    @GetMapping
+    public Page<SensorResponse> search(@PageableDefault Pageable pageable) {
+        Page<Sensor> sensors = sensorRepository.findAll(pageable);
+        return sensors.map(this::convertSensor);
+
+    }
+
+    @GetMapping("{id}")
+    public SensorResponse getById(@PathVariable long id) {
+        Sensor sensor = sensorRepository.findById(new SensorId(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return convertSensor(sensor);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -28,11 +46,38 @@ public class SensorController {
                 .location(sensorRest.getLocation())
                 .protocol(sensorRest.getProtocol())
                 .model(sensorRest.getModel())
-                .enable(false)
+                .enable(sensorRest.getEnable())
                 .build();
 
         sensor = sensorRepository.saveAndFlush(sensor);
 
+        return convertSensor(sensor);
+    }
+
+    @PutMapping("{id}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public SensorResponse put(@RequestBody SensorRequest sensorRest, @PathVariable long id) {
+        Sensor sensor = sensorRepository.findById(new SensorId(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        getSensorUpdate(sensorRest, sensor);
+
+        sensor = sensorRepository.saveAndFlush(sensor);
+
+        return convertSensor(sensor);
+
+    }
+
+    private static void getSensorUpdate(SensorRequest sensorRest, Sensor sensor) {
+        sensor.setName(sensorRest.getName());
+        sensor.setIp(sensorRest.getIp());
+        sensor.setLocation(sensorRest.getLocation());
+        sensor.setProtocol(sensorRest.getProtocol());
+        sensor.setModel(sensorRest.getModel());
+        sensor.setEnable(sensorRest.getEnable());
+    }
+
+    private SensorResponse convertSensor(Sensor sensor) {
         return SensorResponse.builder()
                 .id(sensor.getId().getId())
                 .name(sensor.getName())
