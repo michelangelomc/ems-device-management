@@ -1,5 +1,6 @@
 package com.yctus.sensors.device.mangement.api.controller;
 
+import com.yctus.sensors.device.mangement.api.client.SensorMonitoring;
 import com.yctus.sensors.device.mangement.api.model.SensorRequest;
 import com.yctus.sensors.device.mangement.api.model.SensorResponse;
 import com.yctus.sensors.device.mangement.common.IdGenerator;
@@ -20,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class SensorController {
 
     private final SensorRepository sensorRepository;
+    private final SensorMonitoring sensorMonitoring;
 
     @GetMapping
     public Page<SensorResponse> search(@PageableDefault Pageable pageable) {
@@ -65,7 +67,46 @@ public class SensorController {
         sensor = sensorRepository.saveAndFlush(sensor);
 
         return convertSensor(sensor);
+    }
 
+    @PutMapping("{id}/enable")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public SensorResponse enable(@PathVariable long id) {
+        Sensor sensor = sensorRepository.findById(new SensorId(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        sensor.setEnable(true);
+        sensor = sensorRepository.saveAndFlush(sensor);
+        sensorMonitoring.enableMonitoring(sensor.getId().getId());
+
+        return convertSensor(sensor);
+    }
+
+    @PutMapping("{id}/disable")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public SensorResponse disable( @PathVariable long id) {
+        Sensor sensor = sensorRepository.findById(new SensorId(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        sensor.setEnable(false);
+        sensor = sensorRepository.saveAndFlush(sensor);
+
+        sensorMonitoring.disableMonitoring(sensor.getId().getId());
+
+        return convertSensor(sensor);
+    }
+
+
+    @DeleteMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public String delete(@PathVariable long id) {
+        Sensor sensor = sensorRepository.findById(new SensorId(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        sensorRepository.delete(sensor);
+        sensorMonitoring.disableMonitoring(sensor.getId().getId());
+
+        return id + "has Deleted ;)!!";
     }
 
     private static void getSensorUpdate(SensorRequest sensorRest, Sensor sensor) {
