@@ -1,9 +1,5 @@
 package com.yctus.sensors.device.mangement.domain.model;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import com.yctus.sensors.device.mangement.api.config.jackson.TsIdToStringSerial;
-import io.hypersistence.tsid.TSID;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
