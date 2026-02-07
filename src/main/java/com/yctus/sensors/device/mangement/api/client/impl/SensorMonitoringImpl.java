@@ -1,5 +1,6 @@
 package com.yctus.sensors.device.mangement.api.client.impl;
 
+import com.yctus.sensors.device.mangement.api.client.RestClientFactory;
 import com.yctus.sensors.device.mangement.api.client.SensorMonitoring;
 import io.hypersistence.tsid.TSID;
 import org.springframework.stereotype.Component;
@@ -14,10 +15,10 @@ public class SensorMonitoringImpl implements SensorMonitoring, Serializable {
     @Serial
     private static final long serialVersionUID = -5404152572040340883L;
 
-    private final RestClient  requestApi;
+    private final RestClient requestApi;
 
-    public SensorMonitoringImpl(RestClient.Builder requestApi) {
-        this.requestApi = requestApi.baseUrl("").build();
+    public SensorMonitoringImpl(RestClientFactory restClientFactory) {
+        this.requestApi = restClientFactory.temperatureMonitoringClient();
     }
 
     @Override

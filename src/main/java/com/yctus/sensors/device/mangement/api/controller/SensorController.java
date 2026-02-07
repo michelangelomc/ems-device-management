@@ -75,6 +75,9 @@ public class SensorController {
         Sensor sensor = sensorRepository.findById(new SensorId(id))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
+        if (Boolean.TRUE.equals(sensor.getEnable()))
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT);
+
         sensor.setEnable(true);
         sensor = sensorRepository.saveAndFlush(sensor);
         sensorMonitoring.enableMonitoring(sensor.getId().getId());
@@ -84,7 +87,7 @@ public class SensorController {
 
     @PutMapping("{id}/disable")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public SensorResponse disable( @PathVariable long id) {
+    public SensorResponse disable(@PathVariable long id) {
         Sensor sensor = sensorRepository.findById(new SensorId(id))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
