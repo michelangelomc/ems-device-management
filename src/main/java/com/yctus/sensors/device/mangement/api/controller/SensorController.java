@@ -1,6 +1,7 @@
 package com.yctus.sensors.device.mangement.api.controller;
 
 import com.yctus.sensors.device.mangement.api.client.SensorMonitoring;
+import com.yctus.sensors.device.mangement.api.model.SensorDetailResponse;
 import com.yctus.sensors.device.mangement.api.model.SensorRequest;
 import com.yctus.sensors.device.mangement.api.model.SensorResponse;
 import com.yctus.sensors.device.mangement.common.IdGenerator;
@@ -110,6 +111,14 @@ public class SensorController {
         sensorMonitoring.disableMonitoring(sensor.getId().getId());
 
         return id + "has Deleted ;)!!";
+    }
+
+    @GetMapping("{id}/detail")
+    public SensorDetailResponse getOneById(@PathVariable long id) {
+        Sensor sensor = sensorRepository.findById(new SensorId(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return sensorMonitoring.getSensorDetails(sensor.getId().getId());
     }
 
     private static void getSensorUpdate(SensorRequest sensorRest, Sensor sensor) {

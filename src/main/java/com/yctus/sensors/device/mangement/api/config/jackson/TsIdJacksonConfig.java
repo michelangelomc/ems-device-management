@@ -12,6 +12,7 @@ public class TsIdJacksonConfig {
     public Module tsIdModule() {
         SimpleModule module = new SimpleModule();
         module.addSerializer(TSID.class, new TsIdToStringSerial());
+        module.addDeserializer(TSID.class, new StringToTsidDesializer());
         return module;
     }
 }

@@ -2,14 +2,18 @@ package com.yctus.sensors.device.mangement.api.client.impl;
 
 import com.yctus.sensors.device.mangement.api.client.RestClientFactory;
 import com.yctus.sensors.device.mangement.api.client.SensorMonitoring;
+import com.yctus.sensors.device.mangement.api.model.SensorDetailResponse;
 import io.hypersistence.tsid.TSID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.io.Serial;
 import java.io.Serializable;
 
-@Component
+
+@Slf4j
+//@Component
 public class SensorMonitoringImpl implements SensorMonitoring, Serializable {
 
     @Serial
@@ -37,5 +41,16 @@ public class SensorMonitoringImpl implements SensorMonitoring, Serializable {
                 .uri("/api/sensors/{id}/monitoring/enable", id)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    @Override
+    public SensorDetailResponse getSensorDetails(TSID id) {
+        log.info("ID:{}:", id);
+
+        return requestApi
+                .get()
+                .uri("/api/sensors/{id}/temperatures", id.toLong())
+                .retrieve()
+                .body(SensorDetailResponse.class);
     }
 }
