@@ -9,7 +9,7 @@ import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Configuration
-public class RestClientConfig {
+public class RestClientMontConfig {
 
     @Bean
     public SensorMonitoring sensorMonitoring(RestClientFactory restClientFactory) {
